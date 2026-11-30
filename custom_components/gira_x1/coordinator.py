@@ -37,6 +37,7 @@ class GiraX1Coordinator(DataUpdateCoordinator):
         self.functions = [
             f for f in functions if f.get("functionType") in POLLABLE_FUNCTIONS
         ]
+        self.function_rooms = function_rooms
         self.device_id: str = "gira_x1"
         self.device_name: str = "Gira X1"
         self.values: dict[str, object] = {}
