@@ -17,7 +17,10 @@ class GiraX1Entity(CoordinatorEntity[GiraX1Coordinator]):
         super().__init__(coordinator)
         self._function = function
         self._uid = function["uid"]
-        self._attr_name = function.get("displayName") or self._uid
+        room = coordinator.function_rooms.get(self._uid)
+        name = function.get("displayName") or self._uid
+
+        self._attr_name = f"{room} – {name}" if room else name
         self._attr_unique_id = f"{coordinator.device_id}_{self._uid}"
         # map datapoint "name" (e.g. "OnOff", "Brightness") -> its uid
         self._datapoints = {
