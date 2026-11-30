@@ -46,7 +46,7 @@ class GiraX1Client:
             async with self._session.post(
                 url, json={"client": self._client_id}, auth=auth, ssl=False
             ) as resp:
-                if resp.status == 201:
+                if resp.status in (200, 201):
                     data = await resp.json()
                     self._token = data["token"]
                     return self._token
