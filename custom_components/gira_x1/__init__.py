@@ -69,7 +69,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         ) from err
 
     functions = ui_config.get("functions", [])
+    # Map each function UID to its room name
+    function_rooms = {}
 
+    def collect_locations(locations):
+        for location in locations or []:
+            room_name = location.get("displayName")
+
+            if location.get("locationType") == "Room":
+                for function_uid in location.get("functions", []):
+                    function_rooms[function_uid] = room_name
+
+            collect_locations(location.get("locations", []))
+
+    collect_locations(ui_config.get("locations", []))
+    
     coordinator = GiraX1Coordinator(hass, client, functions)
     coordinator.device_id = entry.entry_id
     coordinator.device_name = f"Gira X1 ({entry.data[CONF_HOST]})"
