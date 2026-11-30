@@ -48,7 +48,8 @@ class GiraX1ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 await client.register()
             except GiraX1AuthError:
                 errors["base"] = "invalid_auth"
-            except GiraX1ApiError:
+            except GiraX1ApiError as err:
+                _LOGGER.error("Gira API registration failed: %s", err):
                 errors["base"] = "cannot_connect"
             except Exception:  # noqa: BLE001
                 _LOGGER.exception("Unexpected error during Gira X1 setup")
