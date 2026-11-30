@@ -21,6 +21,7 @@ class GiraX1Coordinator(DataUpdateCoordinator):
         hass: HomeAssistant,
         client: GiraX1Client,
         functions: list[dict],
+        function_rooms: dict[str, str],
         update_interval: int = DEFAULT_UPDATE_INTERVAL,
     ) -> None:
         super().__init__(
