@@ -70,7 +70,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     functions = ui_config.get("functions", [])
 
-    coordinator = GiraX1Coordinator(hass, client, functions)
+coordinator = GiraX1Coordinator(
+    hass, client, functions, function_rooms
+)
     coordinator.device_id = entry.entry_id
     coordinator.device_name = f"Gira X1 ({entry.data[CONF_HOST]})"
 
