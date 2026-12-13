@@ -16,6 +16,20 @@ class GiraX1AuthError(GiraX1ApiError):
     """Raised when credentials are rejected."""
 
 
+X1_DEVICE_TYPE = "GIGSRVKX02"
+
+
+def device_display_name(info: dict) -> str:
+    """Human readable base name for the device, e.g. 'Gira X1'.
+
+    Falls back to 'Gira X1' when the device could not be identified, so
+    existing X1 setups keep their current names.
+    """
+    if not info or info.get("deviceType") == X1_DEVICE_TYPE:
+        return "Gira X1"
+    return info.get("deviceName") or "Gira server"
+
+
 class GiraX1Client:
     """Talks to a Gira X1 / HomeServer / FacilityServer over the IoT REST API."""
 
@@ -38,6 +52,22 @@ class GiraX1Client:
     def base_url(self) -> str:
         return f"https://{self._host}/api/v2"
 
+    async def get_device_info(self) -> dict:
+        """API availability check (chapter 3): device name, type and firmware.
+
+        Needs no authentication. Best effort: returns {} on any problem.
+        """
+        try:
+            async with self._session.get(
+                f"{self.base_url}/", ssl=False, timeout=aiohttp.ClientTimeout(total=10)
+            ) as resp:
+                if resp.status != 200:
+                    return {}
+                data = await resp.json(content_type=None)
+                return data if isinstance(data, dict) else {}
+        except (aiohttp.ClientError, TimeoutError, ValueError):
+            return {}
+
     async def register(self) -> str:
         """Register this client and obtain an access token (chapter 4.2)."""
         url = f"{self.base_url}/clients"
@@ -46,7 +76,8 @@ class GiraX1Client:
             async with self._session.post(
                 url, json={"client": self._client_id}, auth=auth, ssl=False
             ) as resp:
-                if resp.status == 201:
+                # The documentation only says 'successful registration'; accept 200 and 201.
+                if resp.status in (200, 201):
                     data = await resp.json()
                     self._token = data["token"]
                     return self._token

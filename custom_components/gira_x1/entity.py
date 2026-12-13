@@ -1,4 +1,4 @@
-"""Base entity for all Gira X1 entities."""
+"""Base entity for all Gira entities."""
 from __future__ import annotations
 
 from homeassistant.helpers.entity import DeviceInfo
@@ -30,7 +30,8 @@ class GiraX1Entity(CoordinatorEntity[GiraX1Coordinator]):
             identifiers={(DOMAIN, self.coordinator.device_id)},
             name=self.coordinator.device_name,
             manufacturer="Gira",
-            model="X1 / HomeServer / FacilityServer",
+            model=self.coordinator.device_model or "X1 / HomeServer / FacilityServer",
+            sw_version=self.coordinator.sw_version,
         )
 
     def _dp_uid(self, name: str) -> str | None:

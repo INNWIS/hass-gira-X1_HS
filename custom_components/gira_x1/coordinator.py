@@ -39,6 +39,8 @@ class GiraX1Coordinator(DataUpdateCoordinator):
         ]
         self.device_id: str = "gira_x1"
         self.device_name: str = "Gira X1"
+        self.device_model: str | None = None
+        self.sw_version: str | None = None
         self.values: dict[str, object] = {}
         self._broken_uids: set[str] = set()
 

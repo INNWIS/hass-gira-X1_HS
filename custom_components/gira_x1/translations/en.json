@@ -2,22 +2,22 @@
   "config": {
     "step": {
       "user": {
-        "title": "Gira X1 verbinden",
-        "description": "Voer het IP-adres en de inloggegevens van je Gira X1 (of HomeServer/FacilityServer) in.",
+        "title": "Connect to Gira",
+        "description": "Enter the IP address and login credentials of your Gira X1, HomeServer or FacilityServer.",
         "data": {
-          "host": "IP-adres of hostnaam",
-          "username": "Gebruikersnaam",
-          "password": "Wachtwoord"
+          "host": "IP address or hostname",
+          "username": "Username",
+          "password": "Password"
         }
       }
     },
     "error": {
-      "invalid_auth": "Ongeldige gebruikersnaam of wachtwoord",
-      "cannot_connect": "Kan geen verbinding maken met de Gira X1",
-      "unknown": "Onbekende fout"
+      "invalid_auth": "Invalid username or password",
+      "cannot_connect": "Cannot connect to the Gira device. Check the IP address and that the Gira IoT REST API is reachable (https://<ip>/api/v2/).",
+      "unknown": "Unexpected error"
     },
     "abort": {
-      "already_configured": "Dit apparaat is al geconfigureerd"
+      "already_configured": "This device is already configured"
     }
   }
 }

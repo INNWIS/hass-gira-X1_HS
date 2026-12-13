@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .api import GiraX1ApiError, GiraX1Client
+from .api import GiraX1ApiError, GiraX1Client, device_display_name
 from .cert import ensure_certificate
 from .const import (
     CALLBACK_PORT_DEFAULT,
@@ -50,7 +50,7 @@ def _get_local_ip_for(remote_host: str) -> str:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Gira X1 from a config entry."""
+    """Set up Gira (X1 / HomeServer / FacilityServer) from a config entry."""
     session = async_get_clientsession(hass, verify_ssl=False)
     client = GiraX1Client(
         session,
@@ -65,14 +65,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         ui_config = await client.get_ui_config()
     except GiraX1ApiError as err:
         raise ConfigEntryNotReady(
-            f"Could not connect to Gira X1 at {entry.data[CONF_HOST]}: {err}"
+            f"Could not connect to Gira device at {entry.data[CONF_HOST]}: {err}"
         ) from err
 
     functions = ui_config.get("functions", [])
 
     coordinator = GiraX1Coordinator(hass, client, functions)
     coordinator.device_id = entry.entry_id
-    coordinator.device_name = f"Gira X1 ({entry.data[CONF_HOST]})"
+    device_info = await client.get_device_info()
+    coordinator.device_name = f"{device_display_name(device_info)} ({entry.data[CONF_HOST]})"
+    coordinator.device_model = device_info.get("deviceType")
+    coordinator.sw_version = device_info.get("deviceVersion")
 
     await coordinator.async_config_entry_first_refresh()
 
